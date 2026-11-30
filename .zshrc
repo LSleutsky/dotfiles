@@ -195,7 +195,7 @@ alias gd='git diff'
 alias gD="git diff -- . ':!package-lock.json'"
 alias gdn='git diff --name-only'
 alias gdt='git diff-tree --no-commit-id --name-status -r'
-alias gfp='git fetch --all --prune'
+alias gfa='git fetch --all --prune'
 alias ggf='git push --force origin $(git_current_branch)'
 alias ggp='git push origin $(git_current_branch)'
 # alias gl="git log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
@@ -203,6 +203,7 @@ alias gl="serie"
 alias gp='git push'
 alias gpf='git push --force-with-lease'
 alias grb='git rebase'
+alias grhm='git reset --hard origin/main'
 alias grm='git reset --hard origin/$(git_main_branch)'
 alias gro='git reset --hard origin/$(git_develop_branch)'
 alias gsb='git status -sb'
