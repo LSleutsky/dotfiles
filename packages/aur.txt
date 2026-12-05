@@ -6,3 +6,4 @@ paru
 paru-debug
 pipes-rs-bin
 quickshell-git
+whatcable-linux
