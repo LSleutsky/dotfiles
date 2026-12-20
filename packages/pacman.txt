@@ -35,6 +35,7 @@ niri
 noto-fonts
 noto-fonts-emoji
 obsidian
+openai-codex
 openssh
 otf-monaspace
 otf-monaspace-nerd
