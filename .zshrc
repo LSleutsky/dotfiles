@@ -57,10 +57,10 @@ else
   source ~/zsh-history-substring-search/zsh-history-substring-search.zsh
 fi
 
-eval "$(starship init zsh)"
-eval "$(zoxide init zsh)"
-eval "$(fnm env --use-on-cd --shell zsh)"
-eval "$(atuin init zsh --disable-up-arrow)"
+command -v starship >/dev/null && eval "$(starship init zsh)"
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+command -v fnm >/dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
+command -v atuin >/dev/null && eval "$(atuin init zsh --disable-up-arrow)"
 
 [[ -f "$HOME/.config/vite-plus/env" ]] && . "$HOME/.config/vite-plus/env"
 
