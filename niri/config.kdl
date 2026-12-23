@@ -1,5 +1,6 @@
 spawn-at-startup "waybar"
 spawn-at-startup "dms" "ipc" "call" "wallpaper" "set" "/home/lush/.local/share/dotfiles/wallpapers/future-space-office.png"
+spawn-sh-at-startup "sleep 5 && 1password --silent"
 
 include "dms/alttab.kdl"
 include "dms/binds.kdl"

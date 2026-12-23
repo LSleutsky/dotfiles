@@ -2,8 +2,10 @@
 1password-cli
 bibata-cursor-theme-bin
 dux-greeter-git
+fluxcast
 paru
 paru-debug
 pipes-rs-bin
 quickshell-git
+sunshine-bin
 whatcable-linux

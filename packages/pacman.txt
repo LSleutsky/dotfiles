@@ -45,7 +45,10 @@ pipewire-pulse
 postgresql
 power-profiles-daemon
 python-gobject
+python-pychromecast
 reflector
+rust-analyzer
+rustup
 seahorse
 serie
 starship
@@ -56,9 +59,14 @@ thermald
 torbrowser-launcher
 tree-sitter-cli
 ttf-dejavu
+typescript-language-server
 unzip
+uv
 uwsm
 vim
+vlc
+vlc-plugin-chromecast
+vlc-plugin-mdns
 wireplumber
 xdg-desktop-portal-gnome
 xwayland-satellite
