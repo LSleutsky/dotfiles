@@ -62,7 +62,7 @@ eval "$(zoxide init zsh)"
 eval "$(fnm env --use-on-cd --shell zsh)"
 eval "$(atuin init zsh --disable-up-arrow)"
 
-. "/home/lush/.config/vite-plus/env"
+[[ -f "$HOME/.config/vite-plus/env" ]] && . "$HOME/.config/vite-plus/env"
 
 # ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
 # │ OPTIONS                                                                                          │
@@ -193,6 +193,7 @@ alias gcof='git checkout --'
 alias gcom='git checkout $(git_main_branch)'
 alias gd='git diff'
 alias gD="git diff -- . ':!package-lock.json'"
+alias gdl="git diff --shortstat main..HEAD"
 alias gdn='git diff --name-only'
 alias gdt='git diff-tree --no-commit-id --name-status -r'
 alias gfa='git fetch --all --prune'
