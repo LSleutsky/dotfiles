@@ -7,8 +7,7 @@
 # ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 function git_current_branch() {
-  ref=$(git symbolic-ref HEAD | cut -d'/' -f3)
-  echo $ref
+  git branch --show-current
 }
 
 function git_develop_branch() {
@@ -42,20 +41,56 @@ function zsh-backward-kill-word () {
 }
 
 # ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+# │ ENVIRONMENT                                                                                      │
+# ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+export HISTFILE=~/.zsh_history
+export HISTFILESIZE=100000
+export HISTSIZE=100000
+export SAVEHIST=100000
+
+export EDITOR="nvim"
+export LANG="en_US.UTF-8"
+export PAGER="less"
+export SUDO_EDITOR="nvim"
+
+[[ -n "$WAYLAND_DISPLAY" ]] && export GDK_BACKEND="wayland"
+export QT_QPA_PLATFORM="wayland;xcb"
+
+export ATUIN_CONFIG_DIR="$HOME/.local/share/dotfiles/atuin"
+export ATUIN_THEME_DIR="$HOME/.local/share/dotfiles/atuin/themes"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_STATE_HOME="$HOME/.local/state"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_CONFIG_DIRS="/etc/xdg"
+
+export PATH="$HOME/.bun/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+
+hash -d cfg="$HOME/.config"
+hash -d dl="$HOME/Downloads"
+hash -d docs="$HOME/Documents"
+hash -d pics="$HOME/Pictures"
+hash -d repos="$HOME/repos"
+hash -d vids="$HOME/Videos"
+
+# ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
 # │ SOURCES                                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 fpath+=~/.zsh/zsh-completions
+autoload -Uz compinit && compinit -u
 
-if [[ -f /etc/arch-release ]]; then
-  source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-  source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-  source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
-else
-  source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-  source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-  source ~/zsh-history-substring-search/zsh-history-substring-search.zsh
-fi
+for plugin in zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search; do
+  for plugin_dir in /usr/share/zsh/plugins /usr/share ~; do
+    if [[ -f "$plugin_dir/$plugin/$plugin.zsh" ]]; then
+      source "$plugin_dir/$plugin/$plugin.zsh"
+      break
+    fi
+  done
+done
+unset plugin plugin_dir
 
 command -v starship >/dev/null && eval "$(starship init zsh)"
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
@@ -89,18 +124,15 @@ setopt pushd_ignore_dups
 
 autoload -Uz up-line-or-beginning-search
 autoload -Uz down-line-or-beginning-search
-autoload -Uz compinit && compinit -u
 _comp_options+=(globdots)
 
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
 zle -N zsh-backward-kill-word
-zle -N history-substring-search-up
-zle -N history-substring-search-down
 
-zstyle ':completions*' accept-exact '*(N)'
-zstyle ':completions*' use-cache on
-zstyle ':completions*' cache-path ~/.cache/zcache
+zstyle ':completion:*' accept-exact '*(N)'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path ~/.cache/zcache
 zstyle ':completion:*:*:*:*:*' menu select
 zstyle ':completion:*' special-dirs true
 zstyle ':completion:*' list-colors ''
@@ -126,54 +158,20 @@ bindkey "^[[H" beginning-of-line
 bindkey "^[[F" end-of-line
 bindkey "^[[1;5C" forward-word
 bindkey "^[[1;5D" backward-word
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
 bindkey '^w' zsh-backward-kill-word
 bindkey "^p" up-line-or-beginning-search
 bindkey "^n" down-line-or-beginning-search
 
-bindkey '\e[A' history-substring-search-up
-bindkey '\e[B' history-substring-search-down
-bindkey '\eOA' history-substring-search-up
-bindkey '\eOB' history-substring-search-down
-bindkey '^[[1;5A' history-substring-search-up
-bindkey '^[[1;5B' history-substring-search-down
-
-# ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-# │ ENVIRONMENT                                                                                      │
-# ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-
-export HISTFILE=~/.zsh_history
-export HISTFILESIZE=100000
-export HISTSIZE=100000
-export SAVEHIST=100000
-
-export EDITOR="nvim"
-export LANG="en_US.UTF-8"
-export PAGER="less"
-export SUDO_EDITOR="nvim"
-
-export GDK_BACKEND="wayland"
-export QT_QPA_PLATFORM="wayland;xcb"
-
-export ATUIN_CONFIG_DIR="$HOME/.local/share/dotfiles/atuin"
-export ATUIN_THEME_DIR="$HOME/.local/share/dotfiles/atuin/themes"
-export XDG_DATA_HOME="$HOME/.local/share"
-export XDG_CONFIG_HOME="$HOME/.config"
-export XDG_STATE_HOME="$HOME/.local/state"
-export XDG_CACHE_HOME="$HOME/.cache"
-export XDG_DATA_DIRS="/usr/local/share:/usr/share"
-export XDG_CONFIG_DIRS="/etc/xdg"
-
-export PATH="/home/lush/.bun/bin:$PATH"
-export PATH="/home/lush/.local/bin:$PATH"
-
-hash -d cfg="$HOME/.config"
-hash -d dl="$HOME/Downloads"
-hash -d docs="$HOME/Documents"
-hash -d pics="$HOME/Pictures"
-hash -d repos="$HOME/repos"
-hash -d vids="$HOME/Videos"
+if (( $+functions[history-substring-search-up] )); then
+  zle -N history-substring-search-up
+  zle -N history-substring-search-down
+  bindkey '\e[A' history-substring-search-up
+  bindkey '\e[B' history-substring-search-down
+  bindkey '\eOA' history-substring-search-up
+  bindkey '\eOB' history-substring-search-down
+  bindkey '^[[1;5A' history-substring-search-up
+  bindkey '^[[1;5B' history-substring-search-down
+fi
 
 # ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
 # │ ALIASES                                                                                          │
@@ -197,7 +195,7 @@ alias gdl="git diff --shortstat main..HEAD"
 alias gdn='git diff --name-only'
 alias gdt='git diff-tree --no-commit-id --name-status -r'
 alias gfa='git fetch --all --prune'
-alias ggf='git push --force origin $(git_current_branch)'
+alias ggf='git push --force-with-lease origin $(git_current_branch)'
 alias ggp='git push origin $(git_current_branch)'
 # alias gl="git log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
 alias gl="serie"
@@ -233,19 +231,22 @@ alias nz='nvim ~/.local/share/dotfiles/.zshrc'
 
 # system
 alias asciiquarium='asciiquarium -t'
+command -v batcat >/dev/null && alias bat='batcat'
 alias batt='bat /sys/class/power_supply/BAT1/capacity'
 alias clock='tty-clock -bcsC4 -f %a,\ %b\ %d'
 alias cls='clear'
 alias copy='wl-copy'
 alias df='df -h'
-alias find='fd'
+command -v fdfind >/dev/null && alias fd='fdfind'
 alias free='free -mth'
 alias grep='grep --color=auto'
 alias history='history -i'
 alias j='z'
-alias ls='eza --all --binary --git --group-directories-first --icons --long'
-alias lt='eza --all --binary --git --group-directories-first --icons --long --tree'
-alias man='batman'
+if command -v eza >/dev/null; then
+  alias ls='eza --all --binary --git --group-directories-first --icons --long'
+  alias lt='eza --all --binary --git --group-directories-first --icons --long --tree'
+fi
+command -v batman >/dev/null && alias man='batman'
 alias mkdir='mkdir -p'
 alias n='nvim'
 alias open='xdg-open'
@@ -256,10 +257,32 @@ alias sn='sudo nvim'
 alias uuid='lsblk -dno UUID'
 alias wtr='curl wttr.in'
 
-#arch
-alias pacman='sudo pacman'
-alias pacdel='sudo pacman -Rnsudd'
-alias packill='sudo rm -rf /var/lib/pacman/db.lck'
-alias pacwipe='sudo pacman -Rnsudd $(pacman -Qtdq)'
-alias pacupdate='sudo pacman -Syyu && paru -Syu'
-alias cable='whatcable-linux'
+# arch
+if [[ -f /etc/arch-release ]]; then
+  alias pacman='sudo pacman'
+  alias pacdel='sudo pacman -Rns'
+  alias packill='sudo rm -rf /var/lib/pacman/db.lck'
+  alias pacwipe='sudo pacman -Rns $(pacman -Qtdq)'
+  alias pacupdate='sudo pacman -Syyu && paru -Syu'
+  alias cable='whatcable-linux'
+fi
+
+# ubuntu
+if [[ -f /etc/debian_version ]]; then
+  alias asearch='apt search'
+  alias asn='apt-cache search --names-only'
+  alias ashow='apt show'
+  alias ap='apt-cache policy'
+  alias al='apt list --installed'
+  alias am='apt-mark showmanual'
+  alias au='apt list --upgradable'
+  alias ad='apt-cache depends'
+  alias ard='apt-cache rdepends'
+  alias ai='sudo apt install'
+  alias aremove='sudo apt remove'
+  alias apurge='sudo apt purge'
+  alias aar='sudo apt autoremove'
+  alias update='sudo apt update'
+  alias upgrade='sudo apt update && sudo apt upgrade'
+  alias aclean='sudo apt clean'
+fi
