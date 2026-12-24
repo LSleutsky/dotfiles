@@ -267,6 +267,12 @@ if [[ -f /etc/arch-release ]]; then
   alias cable='whatcable-linux'
 fi
 
+# omarchy
+if [[ -d /usr/share/omarchy ]]; then
+  alias omu='omarchy update'
+  alias omd='omarchy dock visibility'
+fi
+
 # ubuntu
 if [[ -f /etc/debian_version ]]; then
   alias asearch='apt search'
