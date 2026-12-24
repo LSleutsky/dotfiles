@@ -271,6 +271,12 @@ fi
 if [[ -d /usr/share/omarchy ]]; then
   alias omu='omarchy update'
   alias omd='omarchy dock visibility'
+  alias oms='yay -Ss'
+  alias oma='omarchy pkg add'
+  alias omre='omarchy pkg drop'
+  alias ominstalled='pacman -Qs'
+  alias ominfo='pacman -Si'
+  alias pkglist='pacman -Qe'
 fi
 
 # ubuntu
