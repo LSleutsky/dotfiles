@@ -56,8 +56,6 @@ export SUDO_EDITOR="nvim"
 [[ -n "$WAYLAND_DISPLAY" ]] && export GDK_BACKEND="wayland,x11,*"
 export QT_QPA_PLATFORM="wayland;xcb"
 
-export ATUIN_CONFIG_DIR="$HOME/.local/share/dotfiles/atuin"
-export ATUIN_THEME_DIR="$HOME/.local/share/dotfiles/atuin/themes"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_STATE_HOME="$HOME/.local/state"
