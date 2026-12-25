@@ -1,6 +1,6 @@
 # Font Configuration
 font-family = "Monaspace Krypton"
-font-size = 7
+font-size = 8
 
 # Window Configuration
 window-decoration = false
