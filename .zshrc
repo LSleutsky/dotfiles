@@ -255,11 +255,10 @@ alias wtr='curl wttr.in'
 
 # arch
 if [[ -f /etc/arch-release ]]; then
-  alias pacman='sudo pacman'
   alias pacdel='sudo pacman -Rns'
   alias packill='sudo rm -rf /var/lib/pacman/db.lck'
   alias pacwipe='sudo pacman -Rns $(pacman -Qtdq)'
-  alias pacupdate='sudo pacman -Syyu && paru -Syu'
+  alias pacupdate='sudo pacman -Syyu && $(command -v paru || command -v yay) -Syu'
   alias cable='whatcable-linux'
 fi
 
@@ -270,8 +269,8 @@ if [[ -d /usr/share/omarchy ]]; then
   alias oms='yay -Ss'
   alias oma='omarchy pkg add'
   alias omre='omarchy pkg drop'
-  alias ominstalled='pacman -Qs'
-  alias ominfo='pacman -Si'
+  alias omi='pacman -Qs'
+  alias omif='pacman -Si'
   alias pkglist='pacman -Qe'
 fi
 
