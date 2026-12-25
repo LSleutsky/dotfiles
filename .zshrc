@@ -45,7 +45,6 @@ function zsh-backward-kill-word () {
 # ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 export HISTFILE=~/.zsh_history
-export HISTFILESIZE=100000
 export HISTSIZE=100000
 export SAVEHIST=100000
 
@@ -54,7 +53,7 @@ export LANG="en_US.UTF-8"
 export PAGER="less"
 export SUDO_EDITOR="nvim"
 
-[[ -n "$WAYLAND_DISPLAY" ]] && export GDK_BACKEND="wayland"
+[[ -n "$WAYLAND_DISPLAY" ]] && export GDK_BACKEND="wayland,x11,*"
 export QT_QPA_PLATFORM="wayland;xcb"
 
 export ATUIN_CONFIG_DIR="$HOME/.local/share/dotfiles/atuin"
@@ -63,7 +62,6 @@ export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
-export XDG_CONFIG_DIRS="/etc/xdg"
 
 export PATH="$HOME/.bun/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
@@ -111,7 +109,6 @@ setopt auto_menu
 setopt auto_pushd
 setopt complete_in_word
 setopt correct
-setopt extended_glob
 setopt extended_history
 setopt hist_find_no_dups
 setopt hist_ignore_dups
@@ -191,7 +188,7 @@ alias gcof='git checkout --'
 alias gcom='git checkout $(git_main_branch)'
 alias gd='git diff'
 alias gD="git diff -- . ':!package-lock.json'"
-alias gdl="git diff --shortstat main..HEAD"
+alias gdl='git diff --shortstat $(git_main_branch)..HEAD'
 alias gdn='git diff --name-only'
 alias gdt='git diff-tree --no-commit-id --name-status -r'
 alias gfa='git fetch --all --prune'
@@ -200,7 +197,7 @@ alias gl="serie"
 alias gp='git push'
 alias gpf='git push --force-with-lease'
 alias grb='git rebase'
-alias grhm='git reset --hard origin/main'
+alias grhm='git reset --hard origin/$(git_main_branch)'
 alias gsb='git status -sb'
 alias gst='git stash'
 alias loc='git ls-files | xargs wc -l';
@@ -218,7 +215,7 @@ alias ..........='cd ../../../../../../../../../'
 alias ff='fastfetch'
 alias iplist='iface=$(ip route | awk '\''/default/ {print $5; exit}'\''); echo "interface=$iface"; sudo arp-scan --interface="$iface" --localnet'
 alias pipes='pipes-rs'
-alias zed='zeditor'
+command -v zeditor >/dev/null && alias zed='zeditor'
 
 # dotfiles
 alias ng='nvim ~/.local/share/dotfiles/ghostty/config'
@@ -228,7 +225,7 @@ alias nz='nvim ~/.local/share/dotfiles/.zshrc'
 # system
 alias asciiquarium='asciiquarium -t'
 command -v batcat >/dev/null && alias bat='batcat'
-alias batt='bat /sys/class/power_supply/BAT1/capacity'
+alias batt='bat /sys/class/power_supply/BAT*/capacity'
 alias clock='tty-clock -bcsC4 -f %a,\ %b\ %d'
 alias cls='clear'
 alias copy='wl-copy'
@@ -247,8 +244,8 @@ alias mkdir='mkdir -p'
 alias n='nvim'
 alias open='xdg-open'
 alias paste='wl-paste'
-alias pow='sudo poweroff'
-alias reb='sudo reboot'
+alias pow='systemctl poweroff'
+alias reb='systemctl reboot'
 alias sn='sudo nvim'
 alias uuid='lsblk -dno UUID'
 alias wtr='curl wttr.in'
@@ -258,7 +255,10 @@ if [[ -f /etc/arch-release ]]; then
   alias pacdel='sudo pacman -Rns'
   alias packill='sudo rm -rf /var/lib/pacman/db.lck'
   alias pacwipe='sudo pacman -Rns $(pacman -Qtdq)'
-  alias pacupdate='sudo pacman -Syyu && $(command -v paru || command -v yay) -Syu'
+  alias pacupdate='sudo pacman -Syu && $(command -v paru || command -v yay) -Syu'
+  alias pacinstalled='pacman -Qs'
+  alias pacinfo='pacman -Si'
+  alias pkglist='pacman -Qe'
   alias cable='whatcable-linux'
 fi
 
@@ -266,12 +266,9 @@ fi
 if [[ -d /usr/share/omarchy ]]; then
   alias omu='omarchy update'
   alias omd='omarchy dock visibility'
-  alias oms='yay -Ss'
+  alias oms='$(command -v paru || command -v yay) -Ss'
   alias oma='omarchy pkg add'
   alias omre='omarchy pkg drop'
-  alias omi='pacman -Qs'
-  alias omif='pacman -Si'
-  alias pkglist='pacman -Qe'
 fi
 
 # ubuntu
