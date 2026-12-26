@@ -41,4 +41,4 @@ o.bind("mouse:275", "Forward", hl.dsp.send_shortcut({ mods = "", key = "mouse:27
 o.bind("mouse:276", "Back", hl.dsp.send_shortcut({ mods = "", key = "mouse:275" }), { device = mx_master })
 
 -- The default matches any window with "Spotify" in its title, such as a browser tab.
-o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus-webapp open.spotify https://open.spotify.com/")
+o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus '^spotify$' 'uwsm-app -- /usr/bin/spotify'")
