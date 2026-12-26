@@ -253,7 +253,7 @@ if [[ -f /etc/arch-release ]]; then
   alias pacdel='sudo pacman -Rns'
   alias packill='sudo rm -rf /var/lib/pacman/db.lck'
   alias pacwipe='sudo pacman -Rns $(pacman -Qtdq)'
-  alias pacupdate='sudo pacman -Syu && $(command -v paru || command -v yay) -Syu'
+  alias pacupdate="sudo pacman -Syu && $(command -v paru || command -v yay) -Syu"
   alias pacinstalled='pacman -Qs'
   alias pacinfo='pacman -Si'
   alias pkglist='pacman -Qe'
@@ -264,7 +264,7 @@ fi
 if [[ -d /usr/share/omarchy ]]; then
   alias omu='omarchy update'
   alias omd='omarchy dock visibility'
-  alias oms='$(command -v paru || command -v yay) -Ss'
+  alias oms="$(command -v paru || command -v yay) -Ss"
   alias oma='omarchy pkg add'
   alias omre='omarchy pkg drop'
 fi
