@@ -39,3 +39,6 @@ o.bind("SUPER + mouse_left", "Previous workspace", hl.dsp.focus({ workspace = "m
 -- Swaps the side buttons: 275 is back, 276 is forward.
 o.bind("mouse:275", "Forward", hl.dsp.send_shortcut({ mods = "", key = "mouse:276" }), { device = mx_master })
 o.bind("mouse:276", "Back", hl.dsp.send_shortcut({ mods = "", key = "mouse:275" }), { device = mx_master })
+
+-- The default matches any window with "Spotify" in its title, such as a browser tab.
+o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus-webapp open.spotify https://open.spotify.com/")
