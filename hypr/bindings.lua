@@ -44,3 +44,4 @@ o.bind("mouse:276", "Back", hl.dsp.send_shortcut({ mods = "", key = "mouse:275" 
 o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus '^spotify$' 'uwsm-app -- /usr/bin/spotify'")
 o.rebind("SUPER + SHIFT + C", "Claude", { launch = "claude-desktop" })
 o.rebind("SUPER + SHIFT + G", "Antigravity", { launch = "antigravity" })
+o.bind("SUPER + SHIFT + R", "Reddit", { webapp = "https://www.reddit.com/" })
