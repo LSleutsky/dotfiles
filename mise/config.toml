@@ -1,0 +1,5 @@
+[tools]
+node = "lts"
+python = "latest"
+rust = { version = "latest", components = ["clippy", "rustfmt"] }
+go = "latest"
