@@ -1,0 +1,228 @@
+#!/usr/bin/python3
+"""Report the battery of Beats headphones to BlueZ, which does not read Apple's protocol."""
+
+import os
+import socket
+import sys
+
+from gi.repository import Gio, GLib
+
+APPLE_SERVICE_UUID = "74ec2172-0bad-4d01-8f77-997b2be0722a"
+APPLE_PSM = 0x1001
+RETRY_SECONDS = 10
+
+HANDSHAKE = bytes.fromhex("00000400010002000000000000000000")
+HANDSHAKE_REPLY = bytes.fromhex("01000400")
+REQUEST_NOTIFICATIONS = bytes.fromhex("040004000f00ffffffffff")
+# One battery entry, for the headphones as a whole.
+BATTERY_PREFIX = bytes.fromhex("0400040004000101")
+BATTERY_LEVEL_OFFSET = 9
+
+DEVICE_INTERFACE = "org.bluez.Device1"
+MANAGER_INTERFACE = "org.bluez.BatteryProviderManager1"
+BATTERY_INTERFACE = "org.bluez.BatteryProvider1"
+PROPERTIES_INTERFACE = "org.freedesktop.DBus.Properties"
+OBJECT_MANAGER_INTERFACE = "org.freedesktop.DBus.ObjectManager"
+OBJECT_MANAGER_XML = """
+<node>
+  <interface name="org.freedesktop.DBus.ObjectManager">
+    <method name="GetManagedObjects">
+      <arg type="a{oa{sa{sv}}}" direction="out"/>
+    </method>
+  </interface>
+</node>
+"""
+PROVIDER_PATH = "/beats_battery"
+
+bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+loop = GLib.MainLoop()
+levels = {}
+links = {}
+
+
+def log(message):
+    print(message, file=sys.stderr, flush=True)
+
+
+def call_bluez(path, interface, method, parameters=None):
+    reply = bus.call_sync(
+        "org.bluez", path, interface, method, parameters, None, Gio.DBusCallFlags.NONE, -1
+    )
+    return reply.unpack()
+
+
+def battery_path(device):
+    return f"{PROVIDER_PATH}/{os.path.basename(device)}"
+
+
+def battery_properties(device):
+    return {
+        "Device": GLib.Variant("o", device),
+        "Percentage": GLib.Variant("y", levels[device]),
+    }
+
+
+def publish_level(device, level):
+    if levels.get(device) == level:
+        return
+
+    is_new = device not in levels
+    levels[device] = level
+    log(f"{device}: {level}%")
+
+    if is_new:
+        added = (battery_path(device), {BATTERY_INTERFACE: battery_properties(device)})
+        bus.emit_signal(
+            None, PROVIDER_PATH, OBJECT_MANAGER_INTERFACE, "InterfacesAdded",
+            GLib.Variant("(oa{sa{sv}})", added),
+        )
+    else:
+        changed = (BATTERY_INTERFACE, {"Percentage": GLib.Variant("y", level)}, [])
+        bus.emit_signal(
+            None, battery_path(device), PROPERTIES_INTERFACE, "PropertiesChanged",
+            GLib.Variant("(sa{sv}as)", changed),
+        )
+
+
+def withdraw_level(device):
+    if levels.pop(device, None) is None:
+        return
+    bus.emit_signal(
+        None, PROVIDER_PATH, OBJECT_MANAGER_INTERFACE, "InterfacesRemoved",
+        GLib.Variant("(oas)", (battery_path(device), [BATTERY_INTERFACE])),
+    )
+
+
+class HeadphonesLink:
+    def __init__(self, device, address):
+        self.device = device
+        self.address = address
+        self.sock = None
+        self.schedule_connect()
+
+    def schedule_connect(self):
+        self.source = GLib.timeout_add_seconds(RETRY_SECONDS, self.connect)
+
+    def connect(self):
+        self.sock = socket.socket(
+            socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP
+        )
+        self.sock.settimeout(RETRY_SECONDS)
+        try:
+            self.sock.connect((self.address, APPLE_PSM))
+            self.sock.send(HANDSHAKE)
+        except OSError as error:
+            log(f"{self.device}: cannot open the battery channel, retrying: {error}")
+            self.sock.close()
+            return GLib.SOURCE_CONTINUE
+
+        self.source = GLib.io_add_watch(
+            self.sock.fileno(),
+            GLib.PRIORITY_DEFAULT,
+            GLib.IOCondition.IN | GLib.IOCondition.HUP | GLib.IOCondition.ERR,
+            self.on_readable,
+        )
+        return GLib.SOURCE_REMOVE
+
+    def on_readable(self, _fd, _condition):
+        try:
+            packet = self.sock.recv(1024)
+            if packet.startswith(HANDSHAKE_REPLY):
+                self.sock.send(REQUEST_NOTIFICATIONS)
+        except OSError as error:
+            log(f"{self.device}: battery channel failed: {error}")
+            packet = b""
+
+        if not packet:
+            self.sock.close()
+            self.schedule_connect()
+            return GLib.SOURCE_REMOVE
+
+        if packet.startswith(BATTERY_PREFIX) and len(packet) > BATTERY_LEVEL_OFFSET:
+            level = packet[BATTERY_LEVEL_OFFSET]
+            if level <= 100:
+                publish_level(self.device, level)
+        return GLib.SOURCE_CONTINUE
+
+    def stop(self):
+        GLib.source_remove(self.source)
+        if self.sock:
+            self.sock.close()
+        withdraw_level(self.device)
+
+
+def update_link(device, properties):
+    connected = properties["Connected"]
+    if connected and device not in links and APPLE_SERVICE_UUID in properties["UUIDs"]:
+        links[device] = HeadphonesLink(device, properties["Address"])
+    elif not connected and device in links:
+        links.pop(device).stop()
+
+
+def on_device_changed(_bus, _sender, device, _interface, _signal, parameters):
+    changed = parameters.unpack()[1]
+    if "Connected" not in changed and "ServicesResolved" not in changed:
+        return
+    try:
+        (properties,) = call_bluez(
+            device, PROPERTIES_INTERFACE, "GetAll", GLib.Variant("(s)", (DEVICE_INTERFACE,))
+        )
+    except GLib.Error as error:
+        log(f"{device}: cannot read the device: {error.message}")
+        return
+    update_link(device, properties)
+
+
+def on_interfaces_removed(_bus, _sender, _path, _interface, _signal, parameters):
+    if MANAGER_INTERFACE in parameters.unpack()[1]:
+        log("Bluetooth adapter removed, exiting so systemd restarts the service")
+        loop.quit()
+
+
+def on_bluez_vanished(_bus, _name):
+    log("BlueZ stopped, exiting so systemd restarts the service")
+    loop.quit()
+
+
+def on_get_managed_objects(_bus, _sender, _path, _interface, _method, _parameters, invocation):
+    batteries = {
+        battery_path(device): {BATTERY_INTERFACE: battery_properties(device)}
+        for device in levels
+    }
+    invocation.return_value(GLib.Variant("(a{oa{sa{sv}}})", (batteries,)))
+
+
+def main():
+    object_manager = Gio.DBusNodeInfo.new_for_xml(OBJECT_MANAGER_XML).interfaces[0]
+    bus.register_object(PROVIDER_PATH, object_manager, on_get_managed_objects, None, None)
+
+    bus.signal_subscribe(
+        "org.bluez", PROPERTIES_INTERFACE, "PropertiesChanged", None, DEVICE_INTERFACE,
+        Gio.DBusSignalFlags.NONE, on_device_changed,
+    )
+    bus.signal_subscribe(
+        "org.bluez", OBJECT_MANAGER_INTERFACE, "InterfacesRemoved", None, None,
+        Gio.DBusSignalFlags.NONE, on_interfaces_removed,
+    )
+
+    (objects,) = call_bluez("/", OBJECT_MANAGER_INTERFACE, "GetManagedObjects")
+    adapters = [path for path, interfaces in objects.items() if MANAGER_INTERFACE in interfaces]
+    if not adapters:
+        sys.exit("No Bluetooth adapter accepts battery providers")
+    for adapter in adapters:
+        call_bluez(
+            adapter, MANAGER_INTERFACE, "RegisterBatteryProvider",
+            GLib.Variant("(o)", (PROVIDER_PATH,)),
+        )
+
+    for path, interfaces in objects.items():
+        if DEVICE_INTERFACE in interfaces:
+            update_link(path, interfaces[DEVICE_INTERFACE])
+
+    Gio.bus_watch_name_on_connection(
+        bus, "org.bluez", Gio.BusNameWatcherFlags.NONE, None, on_bluez_vanished
+    )
+    loop.run()
+
+
+main()

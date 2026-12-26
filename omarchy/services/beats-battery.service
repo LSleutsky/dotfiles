@@ -1,0 +1,10 @@
+[Unit]
+Description=Report Beats headphones battery to BlueZ
+
+[Service]
+ExecStart=%h/.local/share/dotfiles/omarchy/services/beats-battery
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
