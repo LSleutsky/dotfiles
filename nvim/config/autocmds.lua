@@ -9,8 +9,10 @@ local function selection_highlight()
   end
 end
 
-vim.api.nvim_create_autocmd("ColorScheme", {
-  callback = selection_highlight,
-})
+if vim.fn.executable("omarchy") == 1 then
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    callback = selection_highlight,
+  })
 
-selection_highlight()
+  selection_highlight()
+end
