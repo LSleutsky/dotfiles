@@ -45,4 +45,5 @@ o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus '^spotify$' 'uws
 o.rebind("SUPER + SHIFT + C", "Claude", { launch = "claude-desktop", focus = "^com.anthropic.Claude$" })
 o.rebind("SUPER + SHIFT + G", "Antigravity", { launch = "antigravity", focus = "^antigravity$" })
 o.rebind("SUPER + SHIFT + A", "ChatGPT", "omarchy-launch-or-focus-webapp '^chrome-chatgpt.com__' 'https://chatgpt.com'")
+o.rebind("SUPER + SHIFT + D", "Discord", "omarchy-launch-or-focus-webapp '^chrome-discord.com__' 'https://discord.com/channels/@me'")
 o.bind("SUPER + SHIFT + R", "Reddit", "omarchy-launch-or-focus-webapp '^chrome-www.reddit.com__' 'https://www.reddit.com/'")
