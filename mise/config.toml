@@ -1,5 +1,6 @@
 [tools]
 node = "lts"
+viteplus = "latest"
 python = "latest"
 rust = { version = "latest", components = ["clippy", "rustfmt"] }
 go = "latest"
