@@ -12,13 +12,15 @@ niri + DankMaterialShell (DMS) on Arch.
 | `system/` | mirrors absolute paths under `/` |
 | `packages/` | `pacman.txt`, `aur.txt` — refreshed automatically by a pacman hook |
 | `wallpapers/` | referenced by `spawn-at-startup` in `niri/config.kdl` |
+| `sync-agents` | `~/.local/bin/sync-agents` (clones/updates, verifies, and installs detected AI agent setups) |
 
 ## New machine
 
     git clone https://github.com/LSleutsky/dotfiles.git ~/.local/share/dotfiles
     cd ~/.local/share/dotfiles && ./bootstrap.sh
 
-Or one step at a time: `links`, `packages`, `system`, `units`, `dconf`, `gtk`.
+Or one step at a time: `links`, `packages`, `system`, `units`, `dconf`, `gtk`, `agents`.
+Run `sync-agents [target_dir]` anytime from anywhere (defaults to `~/.local/share`; pass `--all` to pre-install before installing CLIs, or `--only claude,codex,antigravity`).
 
 ## Gotchas
 

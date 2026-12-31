@@ -63,6 +63,7 @@ export XDG_CACHE_HOME="$HOME/.cache"
 
 export PATH="$HOME/.bun/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.codex/bin:$PATH"
 
 hash -d cfg="$HOME/.config"
 hash -d dl="$HOME/Downloads"

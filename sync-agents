@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+# Clone or fast-forward, verify, and install claude-setup, codex-setup, and antigravity-setup.
+# Auto-detects installed agents by default so missing tools never fail the run.
+#
+# Usage:
+#   sync-agents [target_dir] [--all] [--ssh] [--only claude,codex,antigravity]
+set -u
+
+owner="LSleutsky"
+target_dir="$HOME/.local/share"
+target_set=0
+use_ssh=0
+sync_all=0
+only=""
+
+usage() {
+  cat <<'EOF'
+Usage: sync-agents [target_dir] [--all] [--ssh] [--only claude,codex,antigravity]
+
+  target_dir   Directory to clone/update the setup repos into (default: ~/.local/share)
+  --all        Sync all 3 setups even when an agent CLI is not installed yet
+  --ssh        Clone new repos via SSH (git@github.com:) instead of HTTPS
+  --only LIST  Comma-separated subset: claude, codex, antigravity
+  -h, --help   Show this help
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --all) sync_all=1 ;;
+    --ssh) use_ssh=1 ;;
+    --only)
+      [ "$#" -ge 2 ] || { echo "error: --only requires a comma-separated list (claude,codex,antigravity)" >&2; exit 1; }
+      shift
+      only="$1"
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    -*)
+      echo "error: unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+    *)
+      if [ "$target_set" -eq 1 ]; then
+        echo "error: unexpected extra path argument: $1" >&2
+        usage >&2
+        exit 1
+      fi
+      target_dir="$1"
+      target_set=1
+      ;;
+  esac
+  shift
+done
+
+if [ -n "$only" ]; then
+  old_ifs="$IFS"
+  IFS=','
+  for item in $only; do
+    case "$item" in
+      claude | codex | antigravity) ;;
+      *)
+        IFS="$old_ifs"
+        echo "error: unknown agent in --only: '$item' (valid: claude, codex, antigravity)" >&2
+        exit 1
+        ;;
+    esac
+  done
+  IFS="$old_ifs"
+fi
+
+command -v git >/dev/null 2>&1 || { echo "error: git is required. Install it and rerun." >&2; exit 1; }
+command -v jq >/dev/null 2>&1 || { echo "error: jq is required. Install it and rerun." >&2; exit 1; }
+
+# Expand leading ~ if passed quoted.
+case "$target_dir" in
+  "~") target_dir="$HOME" ;;
+  "~/"*) target_dir="$HOME/${target_dir#~/}" ;;
+esac
+mkdir -p "$target_dir" || exit 1
+target_dir=$(cd "$target_dir" && pwd)
+
+is_installed() {
+  case "$1" in
+    claude) command -v claude >/dev/null 2>&1 ;;
+    codex) command -v codex >/dev/null 2>&1 ;;
+    antigravity)
+      command -v agy >/dev/null 2>&1 ||
+        command -v antigravity >/dev/null 2>&1 ||
+        [ -d "/Applications/Antigravity.app" ] ||
+        [ -d "$HOME/Applications/Antigravity.app" ]
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+failures=0
+ok_count=0
+ok_codex=0
+ok_antigravity=0
+summary=()
+record() { summary+=("$(printf '%-4s  %-18s  %s' "$1" "$2" "$3")"); }
+
+sync_one() {
+  local key="$1" repo="$2"
+
+  if [ -n "$only" ]; then
+    case ",$only," in
+      *,"$key",*) ;;
+      *) return 0 ;;
+    esac
+  elif [ "$sync_all" -eq 0 ] && ! is_installed "$key"; then
+    record "SKIP" "$repo" "not installed on this machine"
+    return 0
+  fi
+
+  local dir="$target_dir/$repo" url
+  if [ "$use_ssh" -eq 1 ]; then
+    url="git@github.com:${owner}/${repo}.git"
+  else
+    url="https://github.com/${owner}/${repo}.git"
+  fi
+
+  printf '\n==> %s (%s)\n' "$repo" "$dir"
+  if [ ! -d "$dir/.git" ]; then
+    if [ -e "$dir" ]; then
+      echo "error: $dir exists and is not a git repo" >&2
+      record "FAIL" "$repo" "target path is not a git repo"
+      failures=$((failures + 1))
+      return 0
+    fi
+    if ! git clone "$url" "$dir"; then
+      record "FAIL" "$repo" "git clone failed"
+      failures=$((failures + 1))
+      return 0
+    fi
+  else
+    if [ -n "$(git -C "$dir" status --porcelain)" ]; then
+      echo "skip: $dir has uncommitted changes" >&2
+      record "SKIP" "$repo" "dirty working tree"
+      return 0
+    fi
+    local branch
+    branch=$(git -C "$dir" branch --show-current)
+    if [ "$branch" != "main" ]; then
+      echo "skip: $dir is on branch '$branch', not main" >&2
+      record "SKIP" "$repo" "on branch '$branch', not main"
+      return 0
+    fi
+    if ! git -C "$dir" fetch --prune origin || ! git -C "$dir" merge --ff-only origin/main; then
+      record "FAIL" "$repo" "git pull --ff-only failed"
+      failures=$((failures + 1))
+      return 0
+    fi
+  fi
+
+  # codex-setup requires the codex binary to validate config.toml during verify and install.
+  if [ "$key" = "codex" ] && ! command -v codex >/dev/null 2>&1; then
+    echo "skip: codex is not on PATH (repo updated; verify/install skipped)"
+    record "SKIP" "$repo" "repo updated; codex not on PATH"
+    return 0
+  fi
+
+  if ! bash "$dir/verify.sh"; then
+    record "FAIL" "$repo" "verify.sh failed (install skipped)"
+    failures=$((failures + 1))
+    return 0
+  fi
+
+  if ! bash "$dir/install.sh"; then
+    record "FAIL" "$repo" "install.sh failed"
+    failures=$((failures + 1))
+    return 0
+  fi
+
+  ok_count=$((ok_count + 1))
+  [ "$key" = "codex" ] && ok_codex=1
+  [ "$key" = "antigravity" ] && ok_antigravity=1
+  record "OK" "$repo" "$(git -C "$dir" rev-parse --short HEAD)"
+}
+
+sync_one "claude" "claude-setup"
+sync_one "codex" "codex-setup"
+sync_one "antigravity" "antigravity-setup"
+
+printf '\n=== Summary ===\n'
+for line in ${summary[@]+"${summary[@]}"}; do
+  printf '%s\n' "$line"
+done
+
+if [ "$ok_count" -eq 0 ] && [ "$failures" -eq 0 ] && [ "$sync_all" -eq 0 ] && [ -z "$only" ]; then
+  printf '\nNo supported agents detected. Pass --all to pre-install configs before installing CLIs.\n'
+fi
+
+if [ "$ok_codex" -eq 1 ] || [ "$ok_antigravity" -eq 1 ]; then
+  printf '\nManual steps (first install or after hook changes):\n'
+  if [ "$ok_codex" -eq 1 ]; then
+    printf -- '- codex: start codex, run /hooks, and trust the Bash guard\n'
+  fi
+  if [ "$ok_antigravity" -eq 1 ]; then
+    printf -- '- antigravity: restart Antigravity (and check Desktop App manual steps in README.md if using the App)\n'
+    if command -v herdr >/dev/null 2>&1; then
+      printf -- '- omarchy: run "herdr integration install antigravity-cli" on first install\n'
+    fi
+  fi
+fi
+
+[ "$failures" -eq 0 ]

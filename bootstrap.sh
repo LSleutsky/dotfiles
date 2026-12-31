@@ -9,6 +9,7 @@
 #   ./bootstrap.sh units     enable systemd units
 #   ./bootstrap.sh dconf     restore GTK/desktop settings
 #   ./bootstrap.sh gtk       wire Matugen colors into GTK
+#   ./bootstrap.sh agents    sync/verify/install detected AI agent setups
 
 set -euo pipefail
 
@@ -28,6 +29,7 @@ LINKS=(
   "DankMaterialShell:$HOME/.config/DankMaterialShell"
   "starship.toml:$HOME/.config/starship.toml"
   "icons:$HOME/.icons"
+  "sync-agents:$HOME/.local/bin/sync-agents"
 )
 
 SYSTEM_UNITS=(greetd NetworkManager sshd thermald power-profiles-daemon)
@@ -113,6 +115,11 @@ do_gtk() {
   done
 }
 
+do_agents() {
+  info "Syncing AI agent setups"
+  "$REPO/sync-agents" "$@"
+}
+
 case "${1:-all}" in
   links)    do_links ;;
   packages) do_packages ;;
@@ -120,8 +127,9 @@ case "${1:-all}" in
   units)    do_units ;;
   dconf)    do_dconf ;;
   gtk)      do_gtk ;;
+  agents)   shift; do_agents "$@" ;;
   all)      do_links; do_packages; do_system; do_units; do_dconf; do_gtk ;;
-  *)        sed -n '2,12p' "$0" | sed 's/^# \?//'; exit 1 ;;
+  *)        sed -n '2,13p' "$0" | sed 's/^# \?//'; exit 1 ;;
 esac
 
 info "Done."
