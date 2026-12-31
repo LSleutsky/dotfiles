@@ -10,6 +10,8 @@ return {
     cmd = "CodeDiff",
     keys = {
       { "<leader>gd", "<cmd>CodeDiff<cr>", desc = "Review Git Changes" },
+      -- `origin/HEAD` is the remote's default branch, whatever it is named.
+      { "<leader>gm", "<cmd>CodeDiff origin/HEAD...<cr>", desc = "Review Branch Changes" },
     },
     opts = {
       explorer = {
@@ -47,11 +49,19 @@ return {
         end
       end
 
+      local function close_and_open_lazygit()
+        local git_root = codediff.get_session().git_root
+        if require("codediff.ui.lifecycle").close() then
+          Snacks.lazygit({ cwd = git_root })
+        end
+      end
+
       vim.api.nvim_create_autocmd("User", {
         pattern = "CodeDiffOpen",
         callback = function(event)
           if event.data.mode == "explorer" then
             codediff.set_keymap(event.data.tabpage, "n", "<leader>bd", close_file, { desc = "Close File" })
+            codediff.set_keymap(event.data.tabpage, "n", "<leader>gg", close_and_open_lazygit, { desc = "Close Review and Open Lazygit" })
           end
         end,
       })
