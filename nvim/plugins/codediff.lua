@@ -9,13 +9,61 @@ return {
     "esmuellert/codediff.nvim",
     cmd = "CodeDiff",
     keys = {
-      { "<leader>gd", "<cmd>CodeDiff HEAD<cr>", desc = "Review Git Changes" },
+      { "<leader>gd", "<cmd>CodeDiff<cr>", desc = "Review Git Changes" },
     },
     opts = {
       explorer = {
         initial_focus = "modified",
         focus_on_select = true,
+        line_stats = { enabled = true },
+      },
+      diff = { compact = true },
+      keymaps = {
+        view = {
+          next_file = "<Tab>",
+          prev_file = "<S-Tab>",
+          toggle_stage = "s",
+          -- The default `<leader>b` swallows every `<leader>b*` buffer keymap.
+          toggle_explorer = "<leader>E",
+        },
       },
     },
+    config = function(_, opts)
+      local codediff = require("codediff")
+      codediff.setup(opts)
+
+      local function close_file()
+        local session = codediff.get_session()
+        if not session.modified.path and not session.original.path then
+          return
+        end
+
+        -- Emptying the panes first stops the deleted buffer being replaced by an unrelated file.
+        require("codediff.ui.refresh").select(session.tabpage, nil)
+        Snacks.bufdelete(session.modified.bufnr)
+
+        if session.explorer and vim.api.nvim_win_is_valid(session.explorer.winid) then
+          vim.api.nvim_set_current_win(session.explorer.winid)
+        end
+      end
+
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "CodeDiffOpen",
+        callback = function(event)
+          if event.data.mode == "explorer" then
+            codediff.set_keymap(event.data.tabpage, "n", "<leader>bd", close_file, { desc = "Close File" })
+          end
+        end,
+      })
+
+      -- Keep reviewed files out of the buffer tabs.
+      vim.api.nvim_create_autocmd("BufAdd", {
+        callback = function(event)
+          if codediff.get_session() then
+            vim.bo[event.buf].buflisted = false
+          end
+        end,
+      })
+    end,
   },
 }
