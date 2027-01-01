@@ -19,7 +19,7 @@ return {
         focus_on_select = true,
         line_stats = { enabled = true },
       },
-      diff = { compact = true },
+      diff = { compact = true, cycle_hunks_across_files = true },
       keymaps = {
         view = {
           next_file = "<Tab>",

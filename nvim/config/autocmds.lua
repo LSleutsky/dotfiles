@@ -18,3 +18,27 @@ if vim.fn.executable("omarchy") == 1 then
 
   hackerman_highlights()
 end
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = {
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "css",
+    "scss",
+    "json",
+    "jsonc",
+  },
+  callback = function(event)
+    -- Without a Prettier or oxfmt config, the language server would format with its own style.
+    vim.b[event.buf].autoformat = #require("conform").list_formatters(event.buf) > 0
+  end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "python", "rust" },
+  callback = function(event)
+    vim.b[event.buf].autoformat = true
+  end,
+})
