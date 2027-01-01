@@ -25,6 +25,7 @@ LINKS=(
   "atuin:$HOME/.config/atuin"
   "fastfetch:$HOME/.config/fastfetch"
   "ghostty:$HOME/.config/ghostty"
+  "lazygit:$HOME/.config/lazygit"
   "niri:$HOME/.config/niri"
   "DankMaterialShell:$HOME/.config/DankMaterialShell"
   "starship.toml:$HOME/.config/starship.toml"

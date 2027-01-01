@@ -1,0 +1,4 @@
+git:
+  diffRenderers:
+    # `--no-gitconfig` avoids the side-by-side layout, which does not fit the panel.
+    - command: delta --{{colorScheme}} --paging=never --no-gitconfig

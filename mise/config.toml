@@ -2,5 +2,5 @@
 node = "lts"
 viteplus = "latest"
 python = "latest"
-rust = { version = "latest", components = ["clippy", "rustfmt"] }
+rust = { version = "latest", components = ["clippy", "rustfmt", "rust-analyzer"] }
 go = "latest"
