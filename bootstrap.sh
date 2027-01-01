@@ -27,6 +27,7 @@ LINKS=(
   "ghostty:$HOME/.config/ghostty"
   "lazygit:$HOME/.config/lazygit"
   "niri:$HOME/.config/niri"
+  "serie:$HOME/.config/serie"
   "DankMaterialShell:$HOME/.config/DankMaterialShell"
   "starship.toml:$HOME/.config/starship.toml"
   "icons:$HOME/.icons"

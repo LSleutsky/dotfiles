@@ -6,7 +6,7 @@ niri + DankMaterialShell (DMS) on Arch.
 
 | Path | Goes to |
 |---|---|
-| `niri/`, `ghostty/`, `lazygit/`, `atuin/`, `fastfetch/`, `DankMaterialShell/` | `~/.config/<name>` (directory symlink) |
+| `niri/`, `ghostty/`, `lazygit/`, `atuin/`, `fastfetch/`, `serie/`, `DankMaterialShell/` | `~/.config/<name>` (directory symlink) |
 | `starship.toml` | `~/.config/starship.toml` |
 | `.zshrc`, `.vimrc`, `.nanorc`, `.gitconfig` | `~/` |
 | `system/` | mirrors absolute paths under `/` |

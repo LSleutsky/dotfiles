@@ -1,0 +1,18 @@
+[core.option]
+# The only protocol that draws the graph inside tmux.
+protocol = "kitty-unicode"
+order = "topo"
+graph_antialias = true
+initial_selection = "head"
+
+[core.search]
+ignore_case = true
+fuzzy = true
+
+[core.user_command]
+commands_1 = { name = "diff", commands = ["git", "--no-pager", "diff", "--stat", "--patch", "--color=always", "{{first_parent_hash}}", "{{target_hash}}"] }
+commands_2 = { name = "codediff", type = "suspend", commands = ["nvim", "-c", "CodeDiff --exit-on-close {{first_parent_hash}} {{target_hash}}"] }
+
+[keybind]
+user_command_1 = ["d"]
+user_command_2 = ["o"]
