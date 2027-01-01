@@ -10,7 +10,7 @@ ignore_case = true
 fuzzy = true
 
 [core.user_command]
-commands_1 = { name = "diff", commands = ["git", "--no-pager", "diff", "--stat", "--patch", "--color=always", "{{first_parent_hash}}", "{{target_hash}}"] }
+commands_1 = { name = "diff", commands = ["sh", "-c", 'git diff --color=always "$1" "$2" | delta --paging=never --width="$3"', "sh", "{{first_parent_hash}}", "{{target_hash}}", "{{area_width}}"] }
 commands_2 = { name = "codediff", type = "suspend", commands = ["nvim", "-c", "CodeDiff --exit-on-close {{first_parent_hash}} {{target_hash}}"] }
 
 [keybind]
