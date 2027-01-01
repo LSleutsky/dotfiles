@@ -176,6 +176,15 @@ sync_one() {
     return 0
   fi
 
+  # herdr is optional; it names the Antigravity integration after its CLI.
+  local integration="$key"
+  [ "$key" = "antigravity" ] && integration="antigravity-cli"
+  if command -v herdr >/dev/null 2>&1 && ! herdr integration install "$integration"; then
+    record "FAIL" "$repo" "installed; herdr integration failed"
+    failures=$((failures + 1))
+    return 0
+  fi
+
   ok_count=$((ok_count + 1))
   [ "$key" = "codex" ] && ok_codex=1
   [ "$key" = "antigravity" ] && ok_antigravity=1
@@ -198,13 +207,10 @@ fi
 if [ "$ok_codex" -eq 1 ] || [ "$ok_antigravity" -eq 1 ]; then
   printf '\nManual steps (first install or after hook changes):\n'
   if [ "$ok_codex" -eq 1 ]; then
-    printf -- '- codex: start codex, run /hooks, and trust the Bash guard\n'
+    printf -- '- codex: start codex, run /hooks, and trust the hooks it lists\n'
   fi
   if [ "$ok_antigravity" -eq 1 ]; then
     printf -- '- antigravity: restart Antigravity (and check Desktop App manual steps in README.md if using the App)\n'
-    if command -v herdr >/dev/null 2>&1; then
-      printf -- '- omarchy: run "herdr integration install antigravity-cli" on first install\n'
-    fi
   fi
 fi
 
